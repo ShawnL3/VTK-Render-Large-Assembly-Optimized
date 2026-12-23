@@ -11,7 +11,9 @@ Before building this project, ensure you have the following installed on your ma
 * VTK 7.0+ installed
 
 ## Build Instructions
+'''bash
 mkdir build
 cd build
 cmake ..
 cmake --build . --config Release
+'''
