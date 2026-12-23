@@ -3,12 +3,12 @@ VTK-Render-Large-Assembly-Optimized
 ## Project Discription
 A lightweight C++ demo showcasing how to eliminate rendering bottlenecks in VTK when visualizing a large number of 3D objects by merging multiple geometries into a single rendering pipeline.
 ## Problem Statement
-In standard VTK applications, creating a separate `vtkActor` (and mapper) for each individual object introduces significant CPU-to-GPU overhead and excessive **draw calls**. When the number of objects scales up, this often leads to severe frame rate drops and UI stuttering during interactive rotation or zooming.
+In standard VTK applications, creating a separate `vtkActor` (and mapper) for each individual object introduces significant CPU-to-GPU overhead and excessive **draw calls**. When the number of objects scales up, this often leads to severe frame rate drops.
 ## Prerequisites
 Before building this project, ensure you have the following installed on your machine:
-* **CMake 3.12+
-* **C++ Compiler** supporting C++11
-* **VTK** 7.0+ installed
+* CMake 3.12+
+* C++ Compiler (C++11)
+* VTK 7.0+ installed
 
 ## Build Instructions
 mkdir build
