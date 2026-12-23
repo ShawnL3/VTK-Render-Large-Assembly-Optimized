@@ -13,5 +13,5 @@ Before building this project, ensure you have the following installed on your ma
 ## Build Instructions
 mkdir build
 cd build
-cmake .. -DVTK_DIR=/path/to/VTK   # 如果 VTK 已在系统默认路径，可省略 -DVTK_DIR
+cmake ..
 cmake --build . --config Release
