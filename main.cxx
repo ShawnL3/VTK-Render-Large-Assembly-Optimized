@@ -16,7 +16,16 @@
 #include <vtkTextProperty.h>
 
 #include <array>
+#include <iostream>
 
+const size_t kRowCounts = 50;
+const size_t kColumnCounts = 50;
+
+const double kRadius = 3.0;
+const double kHeight = 4.0;
+const double kRowMove = kRadius * 2 * 1.2;
+const double kColumnMove = kHeight * 1.2;
+const double kResolution = 24;
 
 vtkNew<vtkTextActor> traditionalFpsText;
 vtkNew<vtkTextActor> optimizedFpsText;
@@ -52,23 +61,25 @@ void TraditionalRenderAssembly(vtkSmartPointer<vtkNamedColors> colors)
     vtkNew<vtkRenderer> renderer;
 
     // thousands of actors for assemebly
-    size_t counts = 1000;
-    for (size_t i = 0; i < counts; ++i)
+    for (size_t i = 0; i < kRowCounts; ++i)
     {
-        vtkNew<vtkCylinderSource> cylinder;
-        cylinder->SetRadius(3);
-        cylinder->SetHeight(120);
-        cylinder->SetResolution(24);
-        cylinder->SetCenter(i * 8, 0, 0);
+        for (size_t ci = 0; ci < kColumnCounts; ++ci)
+        {
+            vtkNew<vtkCylinderSource> cylinder;
+            cylinder->SetRadius(kRadius);
+            cylinder->SetHeight(kHeight);
+            cylinder->SetResolution(kResolution);
+            cylinder->SetCenter(i * kRowMove, ci * kColumnMove, 0);
 
-        vtkNew<vtkPolyDataMapper> cylinderMapper;
-        cylinderMapper->SetInputConnection(cylinder->GetOutputPort());
+            vtkNew<vtkPolyDataMapper> cylinderMapper;
+            cylinderMapper->SetInputConnection(cylinder->GetOutputPort());
 
-        vtkNew<vtkActor> cylinderActor;
-        cylinderActor->SetMapper(cylinderMapper);
-        cylinderActor->GetProperty()->SetColor(
-            colors->GetColor4d("Tomato").GetData());
-        renderer->AddActor(cylinderActor);
+            vtkNew<vtkActor> cylinderActor;
+            cylinderActor->SetMapper(cylinderMapper);
+            cylinderActor->GetProperty()->SetColor(
+                colors->GetColor4d("Tomato").GetData());
+            renderer->AddActor(cylinderActor);
+        }
     }
 
     renderer->SetBackground(colors->GetColor3d("SkyBlue").GetData());
@@ -112,68 +123,72 @@ void OptimizedRenderAssembly(vtkSmartPointer<vtkNamedColors> colors)
     vtkNew<vtkPolyData> trianglesPoly;
     vtkNew<vtkActor> cylinderActor;
 
-    size_t counts = 1000;
+    size_t rowCounts = 50;
+    size_t columnCounts = 50;
     vtkIdType currPointNum = 0;
-    for (size_t i = 0; i < counts; ++i)
+    for (size_t i = 0; i < rowCounts; ++i)
     {
-        vtkNew<vtkCylinderSource> cylinder;
-        cylinder->SetRadius(3);
-        cylinder->SetHeight(120);
-        cylinder->SetResolution(24);
-        cylinder->SetCenter(i * 8, 0, 0);
-        cylinder->Update();
+        for (size_t ci = 0; ci < columnCounts; ++ci)
+        {
+            vtkNew<vtkCylinderSource> cylinder;
+            cylinder->SetRadius(kRadius);
+            cylinder->SetHeight(kHeight);
+            cylinder->SetResolution(kResolution);
+            cylinder->SetCenter(i*kRowMove, ci*kColumnMove, 0);
+            cylinder->Update();
 
-        vtkPolyData* polyData = cylinder->GetOutput();
-        for (vtkIdType j = 0; j < polyData->GetNumberOfPoints(); ++j)
-        {
-            trianglePoints->InsertNextPoint(polyData->GetPoint(j));
-        }
-        for (vtkIdType j = 0; j < polyData->GetNumberOfPolys(); ++j)
-        {
-            auto cell_1 = polyData->GetCell(j);
-            if (!cell_1)
-                continue;
-            int cellType = cell_1->GetCellType();
-            switch (cellType)
+            vtkPolyData* polyData = cylinder->GetOutput();
+            for (vtkIdType j = 0; j < polyData->GetNumberOfPoints(); ++j)
             {
-            case VTK_TRIANGLE:
-            {
-                vtkNew<vtkTriangle> triangle;
-                for (vtkIdType k = 0; k < cell_1->GetNumberOfPoints(); ++k)
-                {
-                    triangle->GetPointIds()->SetId(k, cell_1->GetPointIds()->GetId(k) + currPointNum);
-                }
-                triangleCellArray->InsertNextCell(triangle);
+                trianglePoints->InsertNextPoint(polyData->GetPoint(j));
             }
-            break;
-            case VTK_QUAD:
+            for (vtkIdType j = 0; j < polyData->GetNumberOfPolys(); ++j)
             {
-                vtkNew<vtkQuad> quad;
-                for (vtkIdType k = 0; k < cell_1->GetNumberOfPoints(); ++k)
+                auto cell_1 = polyData->GetCell(j);
+                if (!cell_1)
+                    continue;
+                int cellType = cell_1->GetCellType();
+                switch (cellType)
                 {
-                    quad->GetPointIds()->SetId(k, cell_1->GetPointIds()->GetId(k) + currPointNum);
-                }
-                triangleCellArray->InsertNextCell(quad);
-            }
-            break;
-            case VTK_POLYGON:
-            {
-                vtkNew<vtkPolygon> poly;
-                poly->GetPointIds()->Allocate(cell_1->GetNumberOfPoints());
-                for (vtkIdType k = 0; k < cell_1->GetNumberOfPoints(); ++k)
+                case VTK_TRIANGLE:
                 {
-                    poly->GetPointIds()->SetId(k, cell_1->GetPointIds()->GetId(k) + currPointNum);
+                    vtkNew<vtkTriangle> triangle;
+                    for (vtkIdType k = 0; k < cell_1->GetNumberOfPoints(); ++k)
+                    {
+                        triangle->GetPointIds()->SetId(k, cell_1->GetPointIds()->GetId(k) + currPointNum);
+                    }
+                    triangleCellArray->InsertNextCell(triangle);
                 }
-                triangleCellArray->InsertNextCell(poly);
-            }
-            break;
-            default:
-                std::cout << "celltype: " << cellType << std::endl;
                 break;
-            }
+                case VTK_QUAD:
+                {
+                    vtkNew<vtkQuad> quad;
+                    for (vtkIdType k = 0; k < cell_1->GetNumberOfPoints(); ++k)
+                    {
+                        quad->GetPointIds()->SetId(k, cell_1->GetPointIds()->GetId(k) + currPointNum);
+                    }
+                    triangleCellArray->InsertNextCell(quad);
+                }
+                break;
+                case VTK_POLYGON:
+                {
+                    vtkNew<vtkPolygon> poly;
+                    poly->GetPointIds()->Allocate(cell_1->GetNumberOfPoints());
+                    for (vtkIdType k = 0; k < cell_1->GetNumberOfPoints(); ++k)
+                    {
+                        poly->GetPointIds()->SetId(k, cell_1->GetPointIds()->GetId(k) + currPointNum);
+                    }
+                    triangleCellArray->InsertNextCell(poly);
+                }
+                break;
+                default:
+                    std::cout << "celltype: " << cellType << std::endl;
+                    break;
+                }
 
+            }
+            currPointNum += polyData->GetNumberOfPoints();
         }
-        currPointNum += polyData->GetNumberOfPoints();
     }
     trianglesPoly->SetPoints(trianglePoints);
     trianglesPoly->SetPolys(triangleCellArray);
@@ -217,10 +232,10 @@ int main(int, char* [])
     vtkNew<vtkNamedColors> colors;
 
     //compare the traditional method
-    //TraditionalRenderAssembly(colors);
+    TraditionalRenderAssembly(colors);
 
     //optimized method
-    OptimizedRenderAssembly(colors);
+    //OptimizedRenderAssembly(colors);
 
     return EXIT_SUCCESS;
 }
