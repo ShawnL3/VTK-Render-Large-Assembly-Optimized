@@ -70,6 +70,7 @@ void TraditionalRenderAssembly(vtkSmartPointer<vtkNamedColors> colors)
             cylinder->SetHeight(kHeight);
             cylinder->SetResolution(kResolution);
             cylinder->SetCenter(i * kRowMove, ci * kColumnMove, 0);
+            cylinder->Update();
 
             vtkNew<vtkPolyDataMapper> cylinderMapper;
             cylinderMapper->SetInputConnection(cylinder->GetOutputPort());
@@ -123,12 +124,10 @@ void OptimizedRenderAssembly(vtkSmartPointer<vtkNamedColors> colors)
     vtkNew<vtkPolyData> trianglesPoly;
     vtkNew<vtkActor> cylinderActor;
 
-    size_t rowCounts = 50;
-    size_t columnCounts = 50;
     vtkIdType currPointNum = 0;
-    for (size_t i = 0; i < rowCounts; ++i)
+    for (size_t i = 0; i < kRowCounts; ++i)
     {
-        for (size_t ci = 0; ci < columnCounts; ++ci)
+        for (size_t ci = 0; ci < kColumnCounts; ++ci)
         {
             vtkNew<vtkCylinderSource> cylinder;
             cylinder->SetRadius(kRadius);
