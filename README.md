@@ -14,6 +14,7 @@ In standard VTK applications, creating a separate `vtkActor` (and mapper) for ea
 ## Performance Comparison
 ### Before
 <img width="800" height="505" alt="before" src="https://github.com/user-attachments/assets/ba9406a7-9f42-4a80-896c-43643ccabebc" />
+
 ### Optimized
 <img width="800" height="505" alt="optimized" src="https://github.com/user-attachments/assets/f5f47085-1082-48af-bf1d-46a5f2f5bdc3" />
 
